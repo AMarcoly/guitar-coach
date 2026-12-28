@@ -33,6 +33,36 @@ export default function Settings() {
           <span>Grille du manche sur la caméra</span>
           <input type="checkbox" checked={settings.showGrid} onChange={(e) => progress.updateSettings({ showGrid: e.target.checked })} />
         </label>
+        <label className="setting">
+          <span>
+            Tolérance des doigts{' '}
+            <strong className="muted small">
+              ({settings.fingerTolerance <= 0.15 ? 'Strict' : settings.fingerTolerance <= 0.4 ? 'Normal' : 'Souple'})
+            </strong>
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={0.6}
+            step={0.05}
+            value={settings.fingerTolerance}
+            onChange={(e) => progress.updateSettings({ fingerTolerance: Number(e.target.value) })}
+          />
+        </label>
+        <label className="setting">
+          <span>
+            Lissage de la caméra{' '}
+            <strong className="muted small">({Math.round(settings.smoothing * 100)} %)</strong>
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={0.85}
+            step={0.05}
+            value={settings.smoothing}
+            onChange={(e) => progress.updateSettings({ smoothing: Number(e.target.value) })}
+          />
+        </label>
       </section>
 
       <section className="card settings">

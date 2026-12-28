@@ -6,7 +6,7 @@ const MODULES = [
   { to: '/accordeur', icon: '🎚️', title: 'Accordeur', desc: 'Accorde ta guitare au micro', ready: true },
   { to: '/accords', icon: '🎸', title: 'Accords', desc: 'Caméra + micro pour corriger tes doigts', ready: true },
   { to: '/lecture', icon: '🎼', title: 'Lecture de notes', desc: 'Lis la portée, joue la note', ready: true },
-  { to: '', icon: '🥁', title: 'Rythme & métronome', desc: 'Bientôt (v0.2)', ready: false },
+  { to: '/rythme', icon: '🥁', title: 'Rythme & métronome', desc: 'Métronome, grattage au micro et changements d\u2019accords', ready: true },
   { to: '', icon: '👂', title: 'Oreille musicale', desc: 'Bientôt (v0.2)', ready: false },
   { to: '', icon: '📐', title: 'Théorie', desc: 'Bientôt (v0.3)', ready: false },
   { to: '', icon: '🔢', title: 'Tablatures', desc: 'Bientôt (v0.3)', ready: false },

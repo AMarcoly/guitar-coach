@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import CameraView, { type Marker } from '../components/CameraView';
 import Fretboard from '../components/Fretboard';
 import { CHORDS, CHORD_MAP, chordAudioScore, chordMidis, isChordLevelUnlocked } from '../lib/chords';
-import { describeFinger, evaluateChord, speakFinger } from '../lib/chordCheck';
+import { describeFinger, evaluateChord, smoothHands, speakFinger } from '../lib/chordCheck';
 import { beep, speak, strum } from '../lib/feedback';
 import { neckPoint, uForFretCenter, vForString } from '../lib/fretboard';
 import { FINGER_NAMES, type Hand } from '../lib/hands';
@@ -23,10 +23,11 @@ export default function Chords() {
   const okSince = useRef<number | null>(null);
   const wrongSince = useRef<{ finger: number; t: number } | null>(null);
   const lastAudioOk = useRef(0);
+  const prevHands = useRef<Hand[]>([]);
 
   const evaluation = useMemo(
-    () => evaluateChord(chord, hands, p.calibration, aspect),
-    [chord, hands, p.calibration, aspect],
+    () => evaluateChord(chord, hands, p.calibration, aspect, settings.fingerTolerance),
+    [chord, hands, p.calibration, aspect, settings.fingerTolerance],
   );
   const audioScore = mic.frame && mic.frame.rms > 0.015 ? chordAudioScore(mic.frame.chroma, chord) : 0;
   const audioOk = audioScore >= 0.6;
@@ -129,7 +130,9 @@ export default function Chords() {
               speak('Calibration terminée. Vérifie que la grille suit bien ton manche.', { force: true });
             }}
             onFrame={(h, a) => {
-              setHands(h);
+              const smoothed = smoothHands(prevHands.current, h, settings.smoothing);
+              prevHands.current = smoothed;
+              setHands(smoothed);
               setAspect(a);
             }}
             markers={markers}

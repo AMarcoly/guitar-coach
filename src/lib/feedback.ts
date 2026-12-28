@@ -77,3 +77,19 @@ export const playMidi = (midi: number, when = 0) => pluck(midiToFreq(midi), when
 export function strum(midis: number[], spacing = 0.045) {
   midis.forEach((m, i) => playMidi(m, i * spacing));
 }
+
+/** Clic précis du métronome planifié à un instant Web Audio `when`. */
+export function playClick(when: number, kind: 'accent' | 'beat' | 'sub') {
+  const c = getAudioContext();
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = kind === 'sub' ? 'sine' : 'triangle';
+  o.frequency.setValueAtTime(kind === 'accent' ? 1200 : kind === 'beat' ? 820 : 540, when);
+  const vol = kind === 'accent' ? 0.35 : kind === 'beat' ? 0.22 : 0.08;
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(vol, when + 0.003);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + 0.045);
+  o.connect(g).connect(c.destination);
+  o.start(when);
+  o.stop(when + 0.05);
+}

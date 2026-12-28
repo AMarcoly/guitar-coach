@@ -8,6 +8,10 @@ export interface Settings {
   voice: boolean;
   sound: boolean;
   showGrid: boolean;
+  /** Tolérance de position des doigts (0 = strict, 0.35 = normal, 0.6 = souple) */
+  fingerTolerance: number;
+  /** Lissage des doigts sur plusieurs images (0 = aucun, 0.65 = normal, 0.85 = fort) */
+  smoothing: number;
 }
 
 export interface ErrorStat {
@@ -25,6 +29,9 @@ export interface Progress {
   readingBest: number;
   readingCorrect: number;
   tuned: number;
+  rhythmSessions: number;
+  rhythmBestAccuracy: number;
+  chordChangeBest: Record<string, number>;
   errors: Record<string, ErrorStat>;
   settings: Settings;
   calibration: Calibration | null;
@@ -47,6 +54,9 @@ export const BADGES: Badge[] = [
   { id: 'reader-50', icon: '📖', name: 'Rat de partition', desc: '50 notes lues correctement', test: (s) => s.readingCorrect >= 50 },
   { id: 'streak-3', icon: '🔥', name: 'En rythme', desc: '3 jours d\u2019affilée', test: (s) => s.streak >= 3 },
   { id: 'streak-7', icon: '🌟', name: 'Assidu', desc: '7 jours d\u2019affilée', test: (s) => s.streak >= 7 },
+  { id: 'rhythm-first', icon: '🥁', name: 'Dans le tempo', desc: 'Terminer un exercice de rythme', test: (s) => s.rhythmSessions >= 1 },
+  { id: 'rhythm-85', icon: '⏱️', name: 'Métronome humain', desc: 'Atteindre 85 % de précision au rythme', test: (s) => s.rhythmBestAccuracy >= 85 },
+  { id: 'changes-20', icon: '⚡', name: 'Doigts agiles', desc: '20 changements d\u2019accords en 1 min', test: (s) => Math.max(0, ...Object.values(s.chordChangeBest)) >= 20 },
   { id: 'xp-500', icon: '💎', name: '500 XP', desc: 'Gagner 500 XP', test: (s) => s.xp >= 500 },
 ];
 
@@ -61,8 +71,11 @@ const DEFAULT: Progress = {
   readingBest: 0,
   readingCorrect: 0,
   tuned: 0,
+  rhythmSessions: 0,
+  rhythmBestAccuracy: 0,
+  chordChangeBest: {},
   errors: {},
-  settings: { notation: 'fr', voice: true, sound: true, showGrid: true },
+  settings: { notation: 'fr', voice: true, sound: true, showGrid: true, fingerTolerance: 0.35, smoothing: 0.65 },
   calibration: null,
 };
 

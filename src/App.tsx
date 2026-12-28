@@ -3,6 +3,7 @@ import Toasts from './components/Toasts';
 import Chords from './pages/Chords';
 import Home from './pages/Home';
 import Reading from './pages/Reading';
+import Rhythm from './pages/Rhythm';
 import Settings from './pages/Settings';
 import Stats from './pages/Stats';
 import Tuner from './pages/Tuner';
@@ -13,6 +14,7 @@ const NAV = [
   { to: '/accordeur', label: 'Accordeur', icon: '🎚️' },
   { to: '/accords', label: 'Accords', icon: '🎸' },
   { to: '/lecture', label: 'Lecture', icon: '🎼' },
+  { to: '/rythme', label: 'Rythme', icon: '🥁' },
   { to: '/stats', label: 'Statistiques', icon: '📊' },
   { to: '/reglages', label: 'Réglages', icon: '⚙️' },
 ];
@@ -43,6 +45,7 @@ export default function App() {
           <Route path="/accordeur" element={<Tuner />} />
           <Route path="/accords" element={<Chords />} />
           <Route path="/lecture" element={<Reading />} />
+          <Route path="/rythme" element={<Rhythm />} />
           <Route path="/stats" element={<Stats />} />
           <Route path="/reglages" element={<Settings />} />
           <Route path="*" element={<Home />} />

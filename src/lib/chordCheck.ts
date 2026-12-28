@@ -1,6 +1,6 @@
 import type { Chord, Finger } from './chords';
 import { FINGER_NAMES, FINGERTIPS, type Hand } from './hands';
-import { fretFromU, isOnNeck, stringFromV, toNeck, type Calibration, type Pt } from './fretboard';
+import { fretFromU, isOnNeck, stringFromV, toNeck, uForFret, type Calibration, type Pt } from './fretboard';
 
 export interface FingerResult {
   finger: Finger;
@@ -30,7 +30,31 @@ export function pickFrettingHand(hands: Hand[], cal: Calibration, aspect: number
   return best;
 }
 
-export function evaluateChord(chord: Chord, hands: Hand[], cal: Calibration | null, aspect: number): ChordEvaluation {
+/** Lisse les positions des mains sur plusieurs images (moyenne exponentielle). */
+export function smoothHands(prev: Hand[], next: Hand[], alpha: number): Hand[] {
+  if (!alpha || prev.length !== next.length) return next;
+  const a = Math.max(0, Math.min(0.9, alpha));
+  return next.map((hand, hi) =>
+    hand.map((lm, li) => {
+      const p = prev[hi]?.[li];
+      if (!p) return lm;
+      return {
+        ...lm,
+        x: p.x * a + lm.x * (1 - a),
+        y: p.y * a + lm.y * (1 - a),
+        z: p.z * a + lm.z * (1 - a),
+      };
+    }),
+  );
+}
+
+export function evaluateChord(
+  chord: Chord,
+  hands: Hand[],
+  cal: Calibration | null,
+  aspect: number,
+  tolerance = 0.35,
+): ChordEvaluation {
   const empty: ChordEvaluation = {
     hand: null,
     allOk: false,
@@ -50,11 +74,21 @@ export function evaluateChord(chord: Chord, hands: Hand[], cal: Calibration | nu
     const tip = hand[FINGERTIPS[f.finger]];
     const nk = toNeck(tip, cal, aspect);
     const detected = isOnNeck(nk) ? { string: stringFromV(nk.v), fret: fretFromU(nk.u) } : null;
+    let ok = false;
+    if (detected) {
+      const stringDist = Math.abs(nk.v * 5 - (6 - f.string));
+      const uLo = uForFret(f.fret - 1);
+      const uHi = uForFret(f.fret);
+      const marginU = (uHi - uLo) * tolerance * 0.6;
+      const stringOk = stringDist <= 0.5 + tolerance;
+      const fretOk = nk.u >= uLo - marginU && nk.u <= uHi + marginU;
+      ok = stringOk && fretOk;
+    }
     return {
       finger: f.finger,
       expected: { string: f.string, fret: f.fret },
-      detected,
-      ok: !!detected && detected.string === f.string && detected.fret === f.fret,
+      detected: ok ? { string: f.string, fret: f.fret } : detected,
+      ok,
       point: { x: tip.x, y: tip.y },
     };
   });
