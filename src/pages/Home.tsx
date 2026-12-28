@@ -10,7 +10,7 @@ const MODULES = [
   { to: '/oreille', icon: '👂', title: 'Oreille musicale', desc: 'Accords majeurs/mineurs, intervalles et notes à l\u2019oreille', ready: true },
   { to: '/theorie', icon: '📐', title: 'Théorie', desc: 'Gammes sur le manche, accords et cycle des quintes', ready: true },
   { to: '/tablatures', icon: '🔢', title: 'Tablatures', desc: 'Lecture pas à pas ou défilante validée au micro', ready: true },
-  { to: '', icon: '🎵', title: 'Morceaux guidés', desc: 'Bientôt (v0.4)', ready: false },
+  { to: '/morceaux', icon: '🎵', title: 'Morceaux guidés', desc: 'Mode karaoké d\u2019accords synchronisé au micro', ready: true },
 ];
 
 export default function Home() {

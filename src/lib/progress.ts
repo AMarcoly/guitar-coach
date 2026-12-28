@@ -35,6 +35,7 @@ export interface Progress {
   earCorrect: number;
   earBest: number;
   tabsCompleted: string[];
+  songsCompleted: string[];
   errors: Record<string, ErrorStat>;
   settings: Settings;
   calibration: Calibration | null;
@@ -63,6 +64,8 @@ export const BADGES: Badge[] = [
   { id: 'ear-10', icon: '👂', name: 'Bonne oreille', desc: '10 bonnes réponses d\u2019affilée à l\u2019oreille', test: (s) => s.earBest >= 10 },
   { id: 'ear-30', icon: '🎧', name: 'Oreille fine', desc: '30 réponses justes à l\u2019oreille', test: (s) => s.earCorrect >= 30 },
   { id: 'tab-3', icon: '🔢', name: 'Lecteur de tabs', desc: 'Terminer 3 tablatures', test: (s) => s.tabsCompleted.length >= 3 },
+  { id: 'song-first', icon: '🎵', name: 'Premier concert', desc: 'Terminer un morceau guidé', test: (s) => s.songsCompleted.length >= 1 },
+  { id: 'song-all', icon: '🎸', name: 'Sur scène', desc: 'Terminer les 5 morceaux guidés', test: (s) => s.songsCompleted.length >= 5 },
   { id: 'xp-500', icon: '💎', name: '500 XP', desc: 'Gagner 500 XP', test: (s) => s.xp >= 500 },
 ];
 
@@ -83,6 +86,7 @@ const DEFAULT: Progress = {
   earCorrect: 0,
   earBest: 0,
   tabsCompleted: [],
+  songsCompleted: [],
   errors: {},
   settings: { notation: 'fr', voice: true, sound: true, showGrid: true, fingerTolerance: 0.35, smoothing: 0.65 },
   calibration: null,
@@ -149,6 +153,9 @@ export const progress = {
   },
   completeTab(id: string) {
     set((s) => (s.tabsCompleted.includes(id) ? {} : { tabsCompleted: [...s.tabsCompleted, id] }));
+  },
+  completeSong(id: string) {
+    set((s) => (s.songsCompleted.includes(id) ? {} : { songsCompleted: [...s.songsCompleted, id] }));
   },
   updateSettings(patch: Partial<Settings>) {
     set((s) => ({ settings: { ...s.settings, ...patch } }));

@@ -1,8 +1,36 @@
+import { useRef, useState } from 'react';
 import { speak } from '../lib/feedback';
-import { progress, useProgress } from '../lib/progress';
+import { progress, useProgress, type Progress } from '../lib/progress';
 
 export default function Settings() {
-  const { settings, calibration } = useProgress();
+  const full = useProgress();
+  const { settings, calibration } = full;
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [importMsg, setImportMsg] = useState<string | null>(null);
+
+  const exportBackup = () => {
+    const blob = new Blob([JSON.stringify(full, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `guitar-coach-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text()) as Partial<Progress>;
+      if (typeof data.xp !== 'number') throw new Error('Fichier invalide');
+      progress.set(data);
+      setImportMsg('✅ Sauvegarde restaurée !');
+    } catch {
+      setImportMsg('❌ Fichier de sauvegarde invalide.');
+    }
+    e.target.value = '';
+  };
 
   return (
     <div className="page">
@@ -66,8 +94,11 @@ export default function Settings() {
       </section>
 
       <section className="card settings">
-        <h3>Données</h3>
+        <h3>Données & sauvegarde</h3>
         <div className="row">
+          <button className="btn ghost" onClick={exportBackup}>💾 Exporter ma progression</button>
+          <button className="btn ghost" onClick={() => fileRef.current?.click()}>📂 Importer une sauvegarde</button>
+          <input ref={fileRef} type="file" accept="application/json" style={{ display: 'none' }} onChange={importBackup} />
           <button className="btn ghost" disabled={!calibration} onClick={() => progress.set({ calibration: null })}>
             📐 Effacer la calibration
           </button>
@@ -77,6 +108,7 @@ export default function Settings() {
             🗑️ Réinitialiser la progression
           </button>
         </div>
+        {importMsg && <p className="small">{importMsg}</p>}
         <p className="muted small">Toutes tes données restent dans ce navigateur (localStorage). Aucune image ni son n'est envoyé.</p>
       </section>
     </div>

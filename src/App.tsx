@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import Reading from './pages/Reading';
 import Rhythm from './pages/Rhythm';
 import Settings from './pages/Settings';
+import Songs from './pages/Songs';
 import Stats from './pages/Stats';
 import Tabs from './pages/Tabs';
 import Theory from './pages/Theory';
@@ -21,6 +22,7 @@ const NAV = [
   { to: '/oreille', label: 'Oreille', icon: '👂' },
   { to: '/theorie', label: 'Théorie', icon: '📐' },
   { to: '/tablatures', label: 'Tablatures', icon: '🔢' },
+  { to: '/morceaux', label: 'Morceaux', icon: '🎵' },
   { to: '/stats', label: 'Statistiques', icon: '📊' },
   { to: '/reglages', label: 'Réglages', icon: '⚙️' },
 ];
@@ -55,6 +57,7 @@ export default function App() {
           <Route path="/oreille" element={<Ear />} />
           <Route path="/theorie" element={<Theory />} />
           <Route path="/tablatures" element={<Tabs />} />
+          <Route path="/morceaux" element={<Songs />} />
           <Route path="/stats" element={<Stats />} />
           <Route path="/reglages" element={<Settings />} />
           <Route path="*" element={<Home />} />

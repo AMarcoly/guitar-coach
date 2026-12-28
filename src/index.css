@@ -171,6 +171,28 @@ input[type='checkbox'] { accent-color: var(--accent); width: 18px; height: 18px;
 .tab-note:hover circle { filter: brightness(1.25); }
 .tab-fret-text { fill: #fff; font-size: 13px; font-weight: 800; text-anchor: middle; pointer-events: none; }
 
+/* Guided Songs */
+.beat-mini { display: flex; gap: 6px; }
+.beat-pill {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 800; font-size: 0.85rem; background: #ffffff0a; border: 1px solid var(--border); color: var(--muted);
+}
+.beat-pill.on { background: var(--accent2); border-color: var(--accent2); color: #08121c; box-shadow: 0 0 12px var(--accent2); }
+.song-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.song-bar {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 16px 8px; border-radius: 12px; background: #ffffff08; border: 2px solid var(--border); cursor: pointer; transition: 0.12s;
+}
+.song-bar:hover { border-color: var(--accent); }
+.song-bar.current { background: #a46bff2c; border-color: var(--accent2); transform: scale(1.03); box-shadow: 0 0 20px #00e5ff40; }
+.song-bar.next { border-style: dashed; border-color: var(--accent); }
+.song-bar.hit { border-color: var(--ok); background: #22e5841c; }
+.song-bar-chord { font-size: 1.7rem; }
+.song-bar-check { position: absolute; top: 6px; right: 10px; color: var(--ok); font-weight: 900; }
+@media (max-width: 600px) {
+  .song-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* Tuner */
 .tuner-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
 .tuner-card { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 360px; justify-content: center; }
