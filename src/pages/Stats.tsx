@@ -20,6 +20,7 @@ export default function Stats() {
         <div className="card stat"><span className="stat-value">{p.readingBest}</span><span className="muted">meilleure série</span></div>
         <div className="card stat"><span className="stat-value">{p.rhythmBestAccuracy} %</span><span className="muted">précision rythme</span></div>
         <div className="card stat"><span className="stat-value">{Math.max(0, ...Object.values(p.chordChangeBest))}</span><span className="muted">changements / min</span></div>
+        <div className="card stat"><span className="stat-value">{p.earCorrect}</span><span className="muted">oreille (bonnes rép.)</span></div>
         <div className="card stat"><span className="stat-value">{p.tuned}</span><span className="muted">accordages</span></div>
       </div>
 

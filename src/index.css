@@ -216,6 +216,22 @@ input[type='checkbox'] { accent-color: var(--accent); width: 18px; height: 18px;
 .change-header { display: flex; gap: 18px; justify-content: space-around; width: 100%; flex-wrap: wrap; }
 .change-stage { width: 100%; max-width: 520px; }
 
+/* Ear training */
+.ear-choices { display: grid; gap: 10px; width: 100%; max-width: 560px; }
+.ear-choices.two { grid-template-columns: repeat(2, 1fr); }
+.ear-choices.grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.ear-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 12px; border-radius: 14px;
+  border: 1px solid var(--border); background: #ffffff0a; color: var(--text); cursor: pointer; transition: 0.12s;
+}
+.ear-btn.compact { padding: 12px 10px; }
+.ear-btn:hover:not(:disabled) { border-color: var(--accent); background: #a46bff22; transform: translateY(-2px); }
+.ear-btn.right { background: #22e5842a; border-color: var(--ok); color: var(--ok); }
+.ear-btn.wrong { background: #ff4d6d2a; border-color: var(--bad); color: #ff8fa3; }
+.ear-btn:disabled:not(.right):not(.wrong) { opacity: 0.5; }
+.ear-emoji { font-size: 2rem; }
+.hint-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; }
+
 /* Stats & settings */
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
 .error-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }

@@ -1,6 +1,7 @@
 import { NavLink, Route, Routes } from 'react-router-dom';
 import Toasts from './components/Toasts';
 import Chords from './pages/Chords';
+import Ear from './pages/Ear';
 import Home from './pages/Home';
 import Reading from './pages/Reading';
 import Rhythm from './pages/Rhythm';
@@ -15,6 +16,7 @@ const NAV = [
   { to: '/accords', label: 'Accords', icon: '🎸' },
   { to: '/lecture', label: 'Lecture', icon: '🎼' },
   { to: '/rythme', label: 'Rythme', icon: '🥁' },
+  { to: '/oreille', label: 'Oreille', icon: '👂' },
   { to: '/stats', label: 'Statistiques', icon: '📊' },
   { to: '/reglages', label: 'Réglages', icon: '⚙️' },
 ];
@@ -46,6 +48,7 @@ export default function App() {
           <Route path="/accords" element={<Chords />} />
           <Route path="/lecture" element={<Reading />} />
           <Route path="/rythme" element={<Rhythm />} />
+          <Route path="/oreille" element={<Ear />} />
           <Route path="/stats" element={<Stats />} />
           <Route path="/reglages" element={<Settings />} />
           <Route path="*" element={<Home />} />

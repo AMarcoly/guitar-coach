@@ -32,6 +32,8 @@ export interface Progress {
   rhythmSessions: number;
   rhythmBestAccuracy: number;
   chordChangeBest: Record<string, number>;
+  earCorrect: number;
+  earBest: number;
   errors: Record<string, ErrorStat>;
   settings: Settings;
   calibration: Calibration | null;
@@ -57,6 +59,8 @@ export const BADGES: Badge[] = [
   { id: 'rhythm-first', icon: '🥁', name: 'Dans le tempo', desc: 'Terminer un exercice de rythme', test: (s) => s.rhythmSessions >= 1 },
   { id: 'rhythm-85', icon: '⏱️', name: 'Métronome humain', desc: 'Atteindre 85 % de précision au rythme', test: (s) => s.rhythmBestAccuracy >= 85 },
   { id: 'changes-20', icon: '⚡', name: 'Doigts agiles', desc: '20 changements d\u2019accords en 1 min', test: (s) => Math.max(0, ...Object.values(s.chordChangeBest)) >= 20 },
+  { id: 'ear-10', icon: '👂', name: 'Bonne oreille', desc: '10 bonnes réponses d\u2019affilée à l\u2019oreille', test: (s) => s.earBest >= 10 },
+  { id: 'ear-30', icon: '🎧', name: 'Oreille fine', desc: '30 réponses justes à l\u2019oreille', test: (s) => s.earCorrect >= 30 },
   { id: 'xp-500', icon: '💎', name: '500 XP', desc: 'Gagner 500 XP', test: (s) => s.xp >= 500 },
 ];
 
@@ -74,6 +78,8 @@ const DEFAULT: Progress = {
   rhythmSessions: 0,
   rhythmBestAccuracy: 0,
   chordChangeBest: {},
+  earCorrect: 0,
+  earBest: 0,
   errors: {},
   settings: { notation: 'fr', voice: true, sound: true, showGrid: true, fingerTolerance: 0.35, smoothing: 0.65 },
   calibration: null,
