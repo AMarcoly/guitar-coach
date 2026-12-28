@@ -4,7 +4,9 @@ export interface Dot {
   string: number;
   fret: number;
   finger?: number;
+  label?: string;
   status?: 'ok' | 'error' | 'idle';
+  midi?: number;
 }
 
 interface Props {
@@ -13,6 +15,7 @@ interface Props {
   frets?: number;
   notation: Notation;
   showOpen?: boolean;
+  onDotClick?: (dot: Dot) => void;
 }
 
 const COLORS = { ok: '#22e584', error: '#ff4d6d', idle: '#a46bff' };
@@ -21,8 +24,8 @@ const COLORS = { ok: '#22e584', error: '#ff4d6d', idle: '#a46bff' };
  * Manche virtuel vu comme dans le miroir de la caméra :
  * sillet à gauche, corde de Mi grave en haut.
  */
-export default function Fretboard({ dots, muted = [], frets = 5, notation, showOpen = true }: Props) {
-  const W = 460;
+export default function Fretboard({ dots, muted = [], frets = 5, notation, showOpen = true, onDotClick }: Props) {
+  const W = frets > 7 ? 760 : 460;
   const H = 200;
   const nutX = 64;
   const top = 26;
@@ -34,9 +37,15 @@ export default function Fretboard({ dots, muted = [], frets = 5, notation, showO
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="fretboard" role="img" aria-label="Manche de guitare">
       <rect x={nutX} y={top - 10} width={W - nutX - 16} height={5 * spacing + 20} rx={6} fill="#2a1c12" />
-      {[3, 5].filter((f) => f <= frets).map((f) => (
+      {[3, 5, 7, 9].filter((f) => f <= frets).map((f) => (
         <circle key={f} cx={nutX + (f - 0.5) * fretW} cy={top + 2.5 * spacing} r={6} fill="#5c4632" />
       ))}
+      {frets >= 12 && (
+        <>
+          <circle cx={nutX + 11.5 * fretW} cy={top + 1.5 * spacing} r={6} fill="#5c4632" />
+          <circle cx={nutX + 11.5 * fretW} cy={top + 3.5 * spacing} r={6} fill="#5c4632" />
+        </>
+      )}
       {Array.from({ length: frets + 1 }, (_, f) => (
         <line key={f} x1={nutX + f * fretW} x2={nutX + f * fretW} y1={top - 10} y2={top + 5 * spacing + 10}
           stroke={f === 0 ? '#f4ecd8' : '#9aa0a6'} strokeWidth={f === 0 ? 6 : 2} />
@@ -54,15 +63,24 @@ export default function Fretboard({ dots, muted = [], frets = 5, notation, showO
           )}
         </g>
       ))}
-      {dots.map((d, i) => (
-        <g key={i} className="fb-dot">
-          <circle cx={xOf(d.fret)} cy={yOf(d.string)} r={12} fill={COLORS[d.status ?? 'idle']}
-            stroke="#fff" strokeWidth={d.status === 'error' ? 2.5 : 1} />
-          {d.finger !== undefined && (
-            <text x={xOf(d.fret)} y={yOf(d.string) + 5} className="fb-finger">{d.finger}</text>
-          )}
-        </g>
-      ))}
+      {dots.map((d, i) => {
+        const text = d.label ?? (d.finger !== undefined ? String(d.finger) : undefined);
+        return (
+          <g
+            key={i}
+            className={`fb-dot ${onDotClick ? 'clickable' : ''}`}
+            onClick={onDotClick ? () => onDotClick(d) : undefined}
+          >
+            <circle cx={xOf(d.fret)} cy={yOf(d.string)} r={12} fill={COLORS[d.status ?? 'idle']}
+              stroke="#fff" strokeWidth={d.status === 'error' ? 2.5 : 1} />
+            {text !== undefined && (
+              <text x={xOf(d.fret)} y={yOf(d.string) + 4} className="fb-finger" style={{ fontSize: text.length > 2 ? 10 : 12 }}>
+                {text}
+              </text>
+            )}
+          </g>
+        );
+      })}
     </svg>
   );
 }

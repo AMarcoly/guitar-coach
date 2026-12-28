@@ -132,6 +132,36 @@ input[type='checkbox'] { accent-color: var(--accent); width: 18px; height: 18px;
 .fb-muted { fill: var(--bad); font-size: 15px; font-weight: 800; }
 .fb-finger { fill: #fff; font-size: 13px; font-weight: 800; text-anchor: middle; }
 .fb-dot circle { transition: fill 0.2s; }
+.fb-dot.clickable { cursor: pointer; }
+.fb-dot.clickable:hover circle { filter: brightness(1.25); }
+
+/* Theory */
+.legend-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.legend-dot.ok { background: var(--ok); }
+.legend-dot.idle { background: var(--accent); }
+.recipe-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 14px; }
+.recipe-note {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 10px; border-radius: 12px;
+  border: 1px solid var(--border); background: #ffffff0a; color: var(--text); cursor: pointer; transition: 0.12s;
+}
+.recipe-note strong { font-size: 1.4rem; }
+.recipe-note.root { border-color: var(--ok); background: #22e5841c; }
+.recipe-note:hover { transform: translateY(-2px); border-color: var(--accent2); }
+.circle-svg { width: 100%; max-width: 380px; height: auto; }
+.circle-node { cursor: pointer; }
+.circle-node:hover circle { filter: brightness(1.25); }
+.circle-text { fill: #fff; text-anchor: middle; font-weight: 700; pointer-events: none; }
+.circle-text.major { font-size: 12px; }
+.circle-text.minor { font-size: 9.5px; fill: #d0cff0; }
+.circle-center-title { fill: #fff; text-anchor: middle; font-size: 26px; font-weight: 900; }
+.circle-center-sub { fill: var(--muted); text-anchor: middle; font-size: 13px; }
+.diatonic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.diatonic-card {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; border-radius: 12px;
+  border: 1px solid var(--border); background: #ffffff0a; color: var(--text); cursor: pointer; transition: 0.12s;
+}
+.diatonic-card strong { font-size: 1.15rem; }
+.diatonic-card:hover { border-color: var(--accent); background: #a46bff22; }
 
 /* Tuner */
 .tuner-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 16px; align-items: start; }

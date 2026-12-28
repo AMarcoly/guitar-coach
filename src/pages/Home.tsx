@@ -8,7 +8,7 @@ const MODULES = [
   { to: '/lecture', icon: '🎼', title: 'Lecture de notes', desc: 'Lis la portée, joue la note', ready: true },
   { to: '/rythme', icon: '🥁', title: 'Rythme & métronome', desc: 'Métronome, grattage au micro et changements d\u2019accords', ready: true },
   { to: '/oreille', icon: '👂', title: 'Oreille musicale', desc: 'Accords majeurs/mineurs, intervalles et notes à l\u2019oreille', ready: true },
-  { to: '', icon: '📐', title: 'Théorie', desc: 'Bientôt (v0.3)', ready: false },
+  { to: '/theorie', icon: '📐', title: 'Théorie', desc: 'Gammes sur le manche, accords et cycle des quintes', ready: true },
   { to: '', icon: '🔢', title: 'Tablatures', desc: 'Bientôt (v0.3)', ready: false },
   { to: '', icon: '🎵', title: 'Morceaux guidés', desc: 'Bientôt (v0.4)', ready: false },
 ];

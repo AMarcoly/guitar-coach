@@ -7,6 +7,7 @@ import Reading from './pages/Reading';
 import Rhythm from './pages/Rhythm';
 import Settings from './pages/Settings';
 import Stats from './pages/Stats';
+import Theory from './pages/Theory';
 import Tuner from './pages/Tuner';
 import { levelFromXp, useProgress } from './lib/progress';
 
@@ -17,6 +18,7 @@ const NAV = [
   { to: '/lecture', label: 'Lecture', icon: '🎼' },
   { to: '/rythme', label: 'Rythme', icon: '🥁' },
   { to: '/oreille', label: 'Oreille', icon: '👂' },
+  { to: '/theorie', label: 'Théorie', icon: '📐' },
   { to: '/stats', label: 'Statistiques', icon: '📊' },
   { to: '/reglages', label: 'Réglages', icon: '⚙️' },
 ];
@@ -49,6 +51,7 @@ export default function App() {
           <Route path="/lecture" element={<Reading />} />
           <Route path="/rythme" element={<Rhythm />} />
           <Route path="/oreille" element={<Ear />} />
+          <Route path="/theorie" element={<Theory />} />
           <Route path="/stats" element={<Stats />} />
           <Route path="/reglages" element={<Settings />} />
           <Route path="*" element={<Home />} />
