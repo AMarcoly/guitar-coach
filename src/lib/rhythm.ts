@@ -215,9 +215,9 @@ export function evaluateStrumTiming(
       best = s;
     }
   }
-  if (!best || bestAbs > 260) return null;
+  if (!best || bestAbs > 280) return null;
   usedSteps.add(best.index);
   const deltaMs = nowMs - best.atMs;
-  const grade: TimingGrade = bestAbs <= 75 ? 'perfect' : bestAbs <= 150 ? 'good' : 'miss';
+  const grade: TimingGrade = bestAbs <= 95 ? 'perfect' : bestAbs <= 175 ? 'good' : 'miss';
   return { deltaMs, grade, stepIndex: best.index };
 }

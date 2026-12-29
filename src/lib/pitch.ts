@@ -8,6 +8,10 @@ export interface MicFrame {
   freq: number | null;
   clarity: number;
   rms: number;
+  /** Volume instantané sur les ~10 dernières ms (idéal pour détecter les coups de grattage) */
+  fastRms: number;
+  /** Flux spectral positif (hausse soudaine des hautes/moyennes fréquences lors d'un grattage) */
+  flux: number;
   /** Énergie normalisée par classe de hauteur (Do = 0 … Si = 11) */
   chroma: number[];
 }
@@ -50,11 +54,14 @@ export function useMicrophone() {
 
       const time = new Float32Array(analyser.fftSize);
       const spectrum = new Float32Array(analyser.frequencyBinCount);
+      const prevSpec = new Float32Array(analyser.frequencyBinCount);
       const detector = PitchDetector.forFloat32Array(analyser.fftSize);
       detector.minVolumeDecibels = -45;
       const binHz = ctx.sampleRate / analyser.fftSize;
       const lo = Math.max(1, Math.floor(70 / binHz));
       const hi = Math.ceil(1300 / binHz);
+      const fluxLo = Math.max(1, Math.floor(300 / binHz));
+      const fluxHi = Math.min(analyser.frequencyBinCount, Math.ceil(5000 / binHz));
 
       const loop = () => {
         analyser.getFloatTimeDomainData(time);
@@ -62,6 +69,23 @@ export function useMicrophone() {
         let sum = 0;
         for (let i = 0; i < time.length; i++) sum += time[i] * time[i];
         const rms = Math.sqrt(sum / time.length);
+
+        // RMS court sur les 512 derniers échantillons (~11 ms) pour capter les attaques nettes
+        let fastSum = 0;
+        const fastStart = Math.max(0, time.length - 512);
+        for (let i = fastStart; i < time.length; i++) fastSum += time[i] * time[i];
+        const fastRms = Math.sqrt(fastSum / (time.length - fastStart));
+
+        // Flux spectral positif (hausse d'énergie en dB sur 300–5000 Hz)
+        let fluxSum = 0;
+        for (let i = fluxLo; i < fluxHi; i++) {
+          const cur = Math.max(-100, spectrum[i]);
+          const diff = cur - prevSpec[i];
+          if (diff > 0) fluxSum += diff;
+          prevSpec[i] = cur;
+        }
+        const flux = fluxSum / Math.max(1, fluxHi - fluxLo);
+
         const [pitch, clarity] = detector.findPitch(time, ctx.sampleRate);
 
         const chroma = new Array<number>(12).fill(0);
@@ -76,6 +100,8 @@ export function useMicrophone() {
           freq: clarity > 0.9 && rms > 0.008 && pitch > 60 && pitch < 1400 ? pitch : null,
           clarity,
           rms,
+          fastRms,
+          flux,
           chroma,
         });
         refs.current.raf = requestAnimationFrame(loop);

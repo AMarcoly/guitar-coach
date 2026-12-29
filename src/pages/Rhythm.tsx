@@ -139,15 +139,18 @@ function StrumTab() {
   const pattern = STRUM_PATTERNS.find((p) => p.id === patternId) ?? STRUM_PATTERNS[0];
   const [bpm, setBpm] = useState(pattern.defaultBpm);
   const [soundOn, setSoundOn] = useState(true);
-  const [sensitivity, setSensitivity] = useState(0.03);
+  /** Sensibilité du micro : 1 (peu sensible) à 10 (très sensible), défaut 7 */
+  const [sensitivity, setSensitivity] = useState(7);
   const [hits, setHits] = useState<StrumHit[]>([]);
   const [lastHit, setLastHit] = useState<StrumHit | null>(null);
+  const [flashOnset, setFlashOnset] = useState(false);
   const [doneSummary, setDoneSummary] = useState<{ accuracy: number; perfect: number; total: number } | null>(null);
 
   const mic = useMicrophone();
   const usedSteps = useRef<Set<number>>(new Set());
-  const prevRms = useRef(0);
+  const baselineRms = useRef(0.005);
   const lastOnset = useRef(0);
+  const flashTimer = useRef<number | undefined>(undefined);
   const hitsRef = useRef<StrumHit[]>([]);
   hitsRef.current = hits;
 
@@ -195,18 +198,33 @@ function StrumTab() {
     [metro.running, metro.bar, metro.recentSteps, pattern.steps],
   );
 
-  // Détection des attaques (onsets) au micro
+  // Détection des attaques (onsets) au micro : combine volume instantané (fastRms) + flux spectral
   useEffect(() => {
     if (!mic.active || !mic.frame) return;
-    const rms = mic.frame.rms;
+    const { fastRms, flux } = mic.frame;
     const now = performance.now();
-    const isAttack = rms > sensitivity && rms > prevRms.current * 1.55 && now - lastOnset.current > 150;
-    prevRms.current = rms * 0.7 + prevRms.current * 0.3;
-    if (isAttack) {
+    // Plus `sensitivity` (1..10) est élevé, plus les seuils sont bas
+    const t = (11 - sensitivity) / 10; // 0.1 (très sensible) à 1.0 (peu sensible)
+    const minVol = 0.005 + t * 0.035; // 0.0085 à 0.04 (défaut ~0.019 → ~0.015)
+    const ratio = 1.15 + t * 0.35; // 1.18 à 1.50
+    const fluxThresh = 1.4 + t * 3.2; // 1.7 à 4.6 dB de saut moyen
+
+    const volAttack = fastRms > minVol && fastRms > baselineRms.current * ratio;
+    const spectralAttack = fastRms > minVol * 0.75 && flux > fluxThresh;
+
+    // Ligne de base lente : suit doucement le volume ambiant/résonance sans effacer l'attaque
+    baselineRms.current = baselineRms.current * 0.92 + fastRms * 0.08;
+
+    if ((volAttack || spectralAttack) && now - lastOnset.current > 135) {
       lastOnset.current = now;
+      setFlashOnset(true);
+      clearTimeout(flashTimer.current);
+      flashTimer.current = window.setTimeout(() => setFlashOnset(false), 160);
       registerOnset(now);
     }
   }, [mic.active, mic.frame, sensitivity, registerOnset]);
+
+  useEffect(() => () => clearTimeout(flashTimer.current), []);
 
   // Permet aussi de taper Espace pour tester sans guitare
   useEffect(() => {
@@ -310,6 +328,18 @@ function StrumTab() {
             {mic.active ? '🎙️ Micro actif' : '🎙️ Activer le micro'}
           </button>
         </div>
+        {mic.active && (
+          <div className="meter" style={{ width: '100%' }}>
+            <span>🎙️ Niveau</span>
+            <div className="meter-bar">
+              <div
+                className={`meter-fill ${flashOnset ? 'ok' : ''}`}
+                style={{ width: `${Math.min(100, Math.round((mic.frame?.fastRms ?? 0) * 1400))}%` }}
+              />
+            </div>
+            <span>{flashOnset ? '⚡ Coup !' : '…'}</span>
+          </div>
+        )}
         {mic.error && <p className="error">{mic.error}</p>}
       </section>
 
@@ -335,12 +365,12 @@ function StrumTab() {
             <input type="range" min={45} max={140} value={bpm} onChange={(e) => setBpm(Number(e.target.value))} />
           </label>
           <label className="setting">
-            <span>Seuil micro <span className="muted small">({Math.round(sensitivity * 1000)})</span></span>
+            <span>Sensibilité micro <strong className="muted small">({sensitivity}/10)</strong></span>
             <input
               type="range"
-              min={0.01}
-              max={0.12}
-              step={0.005}
+              min={1}
+              max={10}
+              step={1}
               value={sensitivity}
               onChange={(e) => setSensitivity(Number(e.target.value))}
             />
@@ -417,11 +447,11 @@ function ChordChangesTab() {
 
   // Détection audio de l'accord courant
   const audioScore =
-    mic.frame && mic.frame.rms > 0.015 ? chordAudioScore(mic.frame.chroma, currentChord) : 0;
+    mic.frame && mic.frame.rms > 0.01 ? chordAudioScore(mic.frame.chroma, currentChord) : 0;
 
   useEffect(() => {
     if (!running || !mic.active) return;
-    if (audioScore >= 0.58) {
+    if (audioScore >= 0.5) {
       advance();
     }
   }, [running, mic.active, audioScore, advance]);
